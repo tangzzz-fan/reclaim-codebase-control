@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## 0.4.0 — 2026-12-10
+
+Absorbed three ideas from the locally installed Matt Pocock skills (`/teach`, `/grilling`).
+
+### Added
+- `references/task-debrief.md` §2.1: cognitive base — fluency strength vs storage strength, retrieval practice / spacing / interleaving, and the "difficulty is the enemy when acquiring, the tool when consolidating" distinction (idea source credited)
+- `references/templates.md` §10: Ledger Supersession — PW/PH cards gain a `Status` field (`active` / `superseded by` / `resolved|disproven`); overturned judgments are marked and retained rather than deleted
+- `examples/sample-project/`: PW-002 → PW-003 and PH-001 → PH-002 supersession chains demonstrate the rule with evidence
+
+### Changed
+- `references/task-debrief.md` §2.2: fixed 2–3 round structure replaced by a design-tree + frontier protocol (ask the whole current frontier in one round; dependency-blocked questions go to a later round; facts are the agent's job, judgments are the user's). Compressed to fit the 5–10 min Mode 1 budget. Seed question pool preserved as categories, not fixed rounds.
+- `references/task-debrief.md`: references to old R2/R3 round numbers updated; exit gate now requires one frontier round
+- `references/templates.md`: PW/PH card templates gain Status lines
+- `README.md`: recall-first and ledger-evolution principles added; FAQ explains why being quizzed beats being told
+
 ## 0.3.0 — 2026-12-10
 
 From "heavy codebase archaeology" to "daily anti-dumbing + deep mastery" dual track.

@@ -176,6 +176,7 @@ All templates assume the evidence format defined in [evidence-chain.md](./eviden
 
 ```markdown
 ## PW-001 【模块】原始坑：...
+- Status：active / superseded by PW-NNN / resolved（默认 active）
 - 类型：临时绕行 / 局部替代 / 降级方案 / 兼容层 / 小代价方案 / 疑似技术债 / 无法判断
 - 症状与触发条件：【事实/推断】+ ER
 - 当前方案：【事实】+ ER
@@ -196,6 +197,7 @@ All templates assume the evidence format defined in [evidence-chain.md](./eviden
 
 ```markdown
 ## PH-001 【模块】问题：...
+- Status：active / superseded by PH-NNN / disproven（默认 active）
 - 方案：【事实】+ ER
 - 为什么有效（绑定本仓库具体问题）：【事实/推断】+ ER
 - 证据：文件:行号 / 函数 / 测试
@@ -300,4 +302,36 @@ All templates assume the evidence format defined in [evidence-chain.md](./eviden
 - **AI 核对**：路径是否正确 ⬜ ｜ 答错处给最小提示：
 - **复盘**：盲区在哪 → 对应 Change Map 哪一行
 ```
+
+---
+
+## 10. Ledger Supersession（台账演化规则）
+
+> 思想来源：Matt Pocock `/teach` 的 learning records（`superseded by LR-NNNN`）。理解被推翻时保留历史，不静默覆盖。
+
+**问题**：绕过一阵后消失了、亮点后来被证伪了、旧判断被新 commit 推翻 —— 直接删掉旧条目，会丢失「我们曾经以为 X、后来发现 Y」这条最有价值的信号。
+
+**规则**：
+
+| 情况 | 做法 |
+|---|---|
+| 绕行已偿还 / 亮点成立 | 保留条目，Status 改为 `resolved`，写明何时、依据什么 |
+| 旧判断被新证据推翻 | **不删除**。旧条目 Status 改 `superseded by PW-NNN / PH-NNN`，新建条目承接，两者互链 |
+| 亮点实为未转正绕行 | 旧 PH 标 `superseded by PW-NNN`，新 PW 条目说明原始痛点与代价 |
+| 纯笔误 / ID 写错 | 直接修，不需要 supersession |
+
+**写法**：
+
+```markdown
+## PW-003 【coupon-engine】用本地缓存挡住 Redis 抖动
+- Status：superseded by PW-007（2026-12-20，新增对账任务后重新定性为【兼容层】）
+- 原判断：【降级方案】，认为只是临时兜底
+- 推翻依据：新 commit a1b2c3d 加入双向对账，已具备转正条件
+- 新条目：`PW-007`（位于 `docs/audit/pitfalls-workarounds.md#pw-007`，按审计目录实际位置填写）
+- 旧证据保留：`[ER:commit|git:a1b2c3d]`
+```
+
+**为什么要留着**：`Mastery Success Criteria` 要求用户能说出「原始坑 → 当前绕行 → 代价 → 偿还条件」。没有 supersession 链，下次审计只能看到结论、看不到结论是怎么来的 —— 那正是「变笨」的形态。
+
+**与证据链的关系**：推翻必须带 ER（新 commit / 新日志 / 新测试）；只有「现在觉得不对」不算推翻，写【未知】等待验证。
 
