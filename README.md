@@ -36,13 +36,13 @@ AI 能让你一天写出过去一周的代码量，但它不会自动给你三�
 ### WorkBuddy
 
 ```bash
-git clone <your-repo-url> ~/.workbuddy/skills/reclaim-codebase-control
+git clone https://github.com/tangzzz-fan/reclaim-codebase-control.git ~/.workbuddy/skills/reclaim-codebase-control
 ```
 
 ### Claude Code
 
 ```bash
-git clone <your-repo-url> ~/.claude/skills/reclaim-codebase-control
+git clone https://github.com/tangzzz-fan/reclaim-codebase-control.git ~/.claude/skills/reclaim-codebase-control
 ```
 
 ### Gemini CLI / 其他 Agent
