@@ -124,12 +124,13 @@ Use these stage specifications whenever executing a stage of `reclaim-codebase-c
    - "What was the original pitfall behind `PW-xxx`? What is its cost? Under what condition can it be repaid?"
    - "What is the applicability boundary of `PH-xxx`? Can it transfer to another module? What are its side effects?"
 4. **5 Predict-Verify drills**: Predict impact of changing X (or removing a workaround / promoting a highlight), paired with a concrete verification method. **Write predictions before running checks.**
-5. **Falsification record table**: at least one failed prediction with cognitive correction — see §3 of the adversarial verification reference.
+5. **Falsification record table**: at least one non-trivial falsification check (prediction written before verification). Miss → cognitive correction; hit → rule out which misunderstanding + list untested boundaries — see §3–4 of the adversarial verification reference. **Do not fake a failed prediction.**
 6. **Retell-in-your-own-words template**.
 7. **Mastery rubric** (0–2 per dimension, 6 dimensions) — see [mastery-rubric.md](./mastery-rubric.md).
 8. **Trend tracker** with baseline SHA and date.
+9. **Recall-first sample**: 3 reviewer-style questions the user answered *before* seeing the explanation.
 
-**Exit Gate**: User scores 0–2 per dimension **without AI**, total ≥ 11/12, and at least one prediction was falsified and corrected. Otherwise repeat with narrower scope.
+**Exit Gate**: User scores 0–2 per dimension **without AI**, total ≥ 11/12, and has completed at least one non-trivial falsification check with proper two-way record. Otherwise repeat with narrower scope.
 
 ---
 

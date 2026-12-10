@@ -3,11 +3,15 @@
 
 Checks (no third-party dependencies, Python 3.8+):
   1. required audit files exist
-  2. every [事实] line carries at least one Evidence Reference
-  3. no circular evidence (ER pointing into docs/audit/)
-  4. PW/PH/EC card IDs are unique
-  5. module/flow cards keep their required sections
-  6. relative Markdown links inside the audit dir resolve
+  2. every [事实] line carries at least one valid Evidence Reference
+  3. ER type is in the whitelist; L3 (human) alone cannot support a 事实
+  4. no circular evidence (ER pointing into docs/audit/)
+  5. PW/PH/EC/F card IDs are unique (heading definitions AND table first-column rows)
+  6. module/flow cards keep their required sections
+  7. relative Markdown links inside the audit dir resolve
+
+A grouping-style 事实 header (e.g. "- **【事实】**:" with ER-bearing child
+lines) is validated against its child block, not flagged as a bare claim.
 
 The linter checks document structure, NOT whether ERs point to real files in
 the audited repository - that requires human verification by design.
@@ -39,9 +43,14 @@ REQUIRED_FILES = [
     "flows/README.md",
 ]
 
-ER_RE = re.compile(r"\[ER:[A-Za-z]+\\?\|([^\]]+)\]")
+VALID_ER_TYPES = {"file", "symbol", "config", "test", "log", "cmd", "commit", "human"}
+L3_ER_TYPES = {"human"}
+
+ER_RE = re.compile(r"\[ER:([A-Za-z]+)\\?\|([^\]]+)\]")
 FACT_RE = re.compile(r"【事实】")
+FACT_GROUP_RE = re.compile(r"^\s*[-*]?\s*\*\*【事实】\*\*\s*[:：]\s*$")
 CARD_DEF_RE = re.compile(r"^##\s+(PW|PH|EC|F)-\d{3}\b", re.MULTILINE)
+TABLE_ID_RE = re.compile(r"^\s*\|\s*((?:PW|PH|EC|F)-\d{3})\s*\|", re.MULTILINE)
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 MODULE_SECTIONS = ["## 1. 模块职责", "## 12. 掌控度自评", "## 13. 反证记录"]
@@ -59,6 +68,23 @@ def is_meta_line(line: str) -> bool:
         return True
     if stripped.startswith("| 主张") or stripped.startswith("|---"):
         return True
+    return False
+
+
+def child_block_has_er(lines: List[str], index: int) -> bool:
+    """For a grouping-style 事实 header, check ERs in its indented child block."""
+    parent = lines[index]
+    parent_indent = len(parent) - len(parent.lstrip())
+    for following in lines[index + 1:]:
+        if not following.strip():
+            continue
+        indent = len(following) - len(following.lstrip())
+        if indent <= parent_indent:
+            break
+        if re.match(r"^#{1,6}\s", following.strip()):
+            break
+        if ER_RE.search(following):
+            return True
     return False
 
 
@@ -93,16 +119,36 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
             })
             continue
 
-        for number, line in enumerate(text.splitlines(), start=1):
-            if FACT_RE.search(line) and not ER_RE.search(line) and not is_meta_line(line):
+        lines = text.splitlines()
+        for number, line in enumerate(lines, start=1):
+            er_matches = list(ER_RE.finditer(line))
+            er_types = {m.group(1).lower() for m in er_matches}
+            is_fact = bool(FACT_RE.search(line)) and not is_meta_line(line)
+
+            if is_fact and not er_matches:
+                if not (FACT_GROUP_RE.match(line) and child_block_has_er(lines, number - 1)):
+                    issues.append({
+                        "level": "error", "rule": "fact-without-er",
+                        "file": rel, "line": number,
+                        "message": "【事实】 claim without Evidence Reference",
+                    })
+
+            if is_fact and er_types and er_types <= L3_ER_TYPES:
                 issues.append({
-                    "level": "error", "rule": "fact-without-er",
+                    "level": "error", "rule": "l3-only-evidence",
                     "file": rel, "line": number,
-                    "message": "【事实】 claim without Evidence Reference",
+                    "message": "【事实】 supported only by L3 (ER:human); needs L0/L1/L2 evidence",
                 })
 
-            for er in ER_RE.finditer(line):
-                locator = er.group(1).strip()
+            for er in er_matches:
+                er_type = er.group(1).lower()
+                locator = er.group(2).strip()
+                if er_type not in VALID_ER_TYPES:
+                    issues.append({
+                        "level": "error", "rule": "invalid-er-type",
+                        "file": rel, "line": number,
+                        "message": f"invalid ER type '{er_type}'; allowed: {sorted(VALID_ER_TYPES)}",
+                    })
                 if not locator:
                     issues.append({
                         "level": "error", "rule": "empty-er",
@@ -117,8 +163,9 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
                     })
 
         for match in CARD_DEF_RE.finditer(text):
-            card_id = match.group(0).split()[-1]
-            card_defs[card_id] += 1
+            card_defs[match.group(0).split()[-1]] += 1
+        for match in TABLE_ID_RE.finditer(text):
+            card_defs[match.group(1)] += 1
 
         for match in LINK_RE.finditer(text):
             target = match.group(1).split("#", 1)[0]
@@ -137,7 +184,7 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
             issues.append({
                 "level": "error", "rule": "duplicate-card-id",
                 "file": "", "line": 0,
-                "message": f"{card_id} is defined {count} times",
+                "message": f"{card_id} is defined {count} times (heading or table row)",
             })
 
     return issues

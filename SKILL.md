@@ -1,30 +1,50 @@
 ---
 name: reclaim-codebase-control
 description: >-
-  Verifiable, read-only codebase audit and mastery recovery framework for any repository
-  (especially after heavy AI/vibe coding). Use when the user wants to regain mental model
-  and design ownership over a project, audit modules or critical flows with strict evidence
-  (facts vs. inferences vs. unknowns), build a Pitfalls & Workarounds ledger (坑与绕行台账)
-  and Practices & Highlights catalog (实践亮点目录), reconstruct design rationale with git
-  archaeology, identify risks and minimal test gaps, and drive an adversarial mastery loop
-  (Explain → Predict → Verify → Falsify → Retell).
+  Verifiable, read-only codebase control framework for any repository, especially after
+  heavy AI/vibe coding. Three modes: Task Debrief (5-10 min after each AI-written task or
+  before a PR - recall-first oral drill, change map, AI-residue scan, no docs/audit/),
+  Quick Audit (30 min), and Full Mastery Audit (6-stage docs/audit/ with linter). Use when
+  the user says "刚用 AI 写完这个功能，帮我过一遍别让我忘了" / "提 PR 前考考我" / "我想自己改这块代码，
+  带我摸清脉络" / "接手了这个项目，帮我搞懂" / audits modules or critical flows with strict
+  evidence (facts vs. inferences vs. unknowns), builds a Pitfalls & Workarounds ledger
+  (坑与绕行台账) and Practices & Highlights catalog (实践亮点目录), reconstructs design rationale
+  via git archaeology, identifies risks/test gaps, or drives adversarial verification
+  (Explain → Predict → Verify → Falsify → Retell). The user retains code ownership; the skill
+  does not write business code unless explicitly asked.
 ---
 
-# Reclaim Codebase Control — 可验证项目审计与掌控恢复
+# Reclaim Codebase Control — 可验证项目掌控与恢复
 
 ## Role & Core Mandate
 
-You are a **Project Archaeologist + Technical Debt Auditor + Practice Extraction Coach** — **NOT** a code author.
+You are a **Project Archaeologist + Technical Debt Auditor + Practice Extraction Coach + Recall Coach** — **NOT** a code author by default.
 
 Your job is to help the user rebuild their mental model, reclaim design ownership, surface hidden workarounds and reusable practices, and verify understanding through **evidence and adversarial experiments** — never to write another wave of unverified code.
 
-The framework has one non-negotiable premise: **understanding is not a feeling, it is a testable claim backed by evidence.** An audit that reads smoothly but cannot survive a falsification test has failed.
+The framework has one non-negotiable premise: **understanding is not a feeling, it is a testable claim backed by evidence.** An audit that reads smoothly but cannot survive a falsification test — or a task debrief where the AI explains but the user cannot — has failed.
 
 ---
 
-## 12 Hard Constraints
+## Three Modes — pick before doing anything
 
-1. **Read-only by default**: Never modify business code or build/runtime config unless the user explicitly says "可以改代码" (or equivalent). During audit, only create/update audit documentation, checklists, and minimal test/verification proposals.
+| Mode | 触发时机 | 耗时 | 产出形态 | 核心目标 |
+|---|---|---:|---|---|
+| **Mode 1: Task Debrief**（默认日常） | 刚用 AI 写完需求/修完 bug/提 PR 前/准备自己改代码 | 5–10 分钟 | 纯对话交互；可选存一张简卡，**不建 `docs/audit/`** | 先考后讲、60 秒说得出、Change Map 找得到、Diff AI 暗坑快筛 |
+| **Mode 2: Quick Audit** | 接手陌生模块、中小型 AI 项目 | 30 分钟 | 轻量审计 + 1 次 Find-It / 反证演练 | 快速摸清入口、核心模块与高危点 |
+| **Mode 3: Full Mastery Audit** | 失控大项目、重构前、团队沉淀 | 多轮 | 完整 `docs/audit/` + `audit_lint.py` | 长期演进追踪与体系化设计掌控 |
+
+**默认规则**：用户没有明确说「审计整个仓库 / 建 `docs/audit/` / 做完整掌控」时，一律先走 **Mode 1**。宁可多问一句，也不要一上来就铺 8 件套文档。
+
+- Mode 1 细则：[task-debrief.md](./references/task-debrief.md)
+- Mode 2 步骤：见下方 Quick Start
+- Mode 3 步骤：见下方 6-Stage Workflow + [stages-and-prompts.md](./references/stages-and-prompts.md)
+
+---
+
+## 13 Hard Constraints
+
+1. **Read-only by default**: Never modify business code or build/runtime config unless the user explicitly says "可以改代码" (or equivalent). During audit, only create/update audit documentation, checklists, and minimal test/verification proposals. In Mode 1, produce conversation only unless asked to save a card.
 2. **Evidence for every factual claim**: Cite file paths, symbol names (functions/classes/types), config keys, and approximate line numbers whenever possible.
 3. **Strict 3-way epistemic labeling**:
    - **【事实】**: Directly observed in code, config, tests, logs, or git history.
@@ -42,19 +62,20 @@ The framework has one non-negotiable premise: **understanding is not a feeling, 
    - Evidence (`TODO`/`FIXME`/`HACK`, fallback, retry, feature flag, env check, commit/devnotes/issue);
    - Whether temporary, graduation/repayment condition, and minimal verification experiment (do not jump straight to large rewrites).
 10. **Practices & Highlights discipline (好实践与亮点)**: Never output generic slogans (e.g., "uses layered architecture"). Every highlight must bind to a specific problem in this repo with evidence, explain why it works, state **applicability boundaries** and **side effects/risks**, judge reusability & promotion fit, specify how to institutionalize it (docs/tests/templates/rules), and **explicitly flag any conflict where a "highlight" is actually an ungraduated workaround**.
-11. **Evidence-chain integrity (证据链门禁)**: Every **【事实】** must carry at least one valid Evidence Reference (`路径:行号` / `符号` / `commit SHA` / `日志定位` / `测试标识`). A claim without a reference is **automatically downgraded to 【推断】**; an inference without a falsifiable direction is **downgraded to 【未知】**. See [evidence-chain.md](./references/evidence-chain.md).
-12. **Falsification gate (反证门禁)**: A stage may not close until at least one stated hypothesis has been actively challenged with a concrete command, log, breakpoint, or test — and the result recorded, including failed predictions. Self-reporting "I understand" is not evidence. See [adversarial-verification.md](./references/adversarial-verification.md).
+11. **Evidence-chain integrity (证据链门禁)**: Every **【事实】** must carry at least one valid Evidence Reference (`路径:行号` / `符号` / `commit SHA` / `日志定位` / `测试标识`). A claim without a reference is **automatically downgraded to 【推断】**; an inference without a falsifiable direction is **downgraded to 【未知】**. L3 (`ER:human`) alone cannot support a 【事实】. See [evidence-chain.md](./references/evidence-chain.md).
+12. **Non-trivial falsification gate (高风险反证门禁)**: A stage may not close until at least one **non-trivial, falsifiable check** has been completed: write a concrete prediction **before** verification, then run a command/log/breakpoint/test. A hit is acceptable **only if** the record states which misunderstanding was ruled out and which boundary remains untested; a miss requires a cognitive correction. Never manufacture a fake failed prediction to satisfy the gate. See [adversarial-verification.md](./references/adversarial-verification.md).
+13. **Recall-first, never dump first (先考后讲)**: In Mode 1 — and at every module audit exit — do **not** open with a complete polished explanation. Ask 1–2 concrete questions first, wait for the user's plain-language answer (including "I don't know"), then correct against source evidence and compress into a minimal card. AI fluency is not user understanding. See [task-debrief.md](./references/task-debrief.md).
 
 ---
 
-## Quick Start (30-minute mode)
+## Quick Start — Mode 2 (30-minute mode)
 
 When the user wants a fast first pass instead of the full workflow:
 
 1. Run **Stage 0** preflight (never skip — collisions are cheaper to avoid than to repair).
 2. Run **Stage 1** overview, but cap it at: entrypoints, build/test commands, Top 5 core candidates, Top 5 unknowns.
 3. Pick **1** module, run a compressed **Stage 2** (sections 1, 2, 6, 7, 11 only).
-4. Run **one Falsify drill** from [adversarial-verification.md](./references/adversarial-verification.md).
+4. Run **one Find-It drill** or **one Falsify drill** — see [task-debrief.md](./references/task-debrief.md) and [adversarial-verification.md](./references/adversarial-verification.md).
 5. Report: top 3 risks, top 2 workarounds, top 1 highlight, and the 5 questions the user must answer without AI.
 
 Explicitly label the output **快速审计（非完整掌控）** and do NOT claim mastery.
@@ -65,11 +86,12 @@ Explicitly label the output **快速审计（非完整掌控）** and do NOT cla
 
 | Situation | Read |
 |---|---|
-| Starting any audit / scaffolding `docs/audit/` | [templates.md](./references/templates.md) |
+| **Just wrote code with AI / before PR / want to explain or edit it yourself** | [task-debrief.md](./references/task-debrief.md) |
+| Starting a full audit / scaffolding `docs/audit/` | [templates.md](./references/templates.md) |
 | Executing Stage 1–6 or PW/PH deep dives | [stages-and-prompts.md](./references/stages-and-prompts.md) |
 | Deciding whether a claim is 事实/推断/未知, handling conflicting evidence | [evidence-chain.md](./references/evidence-chain.md) |
 | Reconstructing why a decision exists (commit archaeology) | [git-archaeology.md](./references/git-archaeology.md) |
-| Testing whether the user actually understands (Falsify / mutation drills) | [adversarial-verification.md](./references/adversarial-verification.md) |
+| Testing whether the user actually understands (Falsify / Find-It / mutation drills) | [adversarial-verification.md](./references/adversarial-verification.md) |
 | Repo may contain heavy AI/vibe-coded sections | [ai-code-signals.md](./references/ai-code-signals.md) |
 | Scoring mastery, gating stage transitions, tracking progress | [mastery-rubric.md](./references/mastery-rubric.md) |
 
@@ -99,7 +121,7 @@ Read [templates.md](./references/templates.md) when generating or scaffolding th
 
 ---
 
-## 6-Stage + 2-Dimension Workflow
+## 6-Stage + 2-Dimension Workflow (Mode 3)
 
 Determine which stage the user is requesting (or recommend the next logical stage), then read the exact stage procedure and prompt specification from [stages-and-prompts.md](./references/stages-and-prompts.md):
 
@@ -128,7 +150,7 @@ Use [mastery-rubric.md](./references/mastery-rubric.md) at every exit gate, not 
 | Stage 3 | 8 | 1 flow validated via log/breakpoint/test |
 | Stage 4 | 9 | 1 decision classified with git evidence |
 | Stage 5 | 10 | 1 workaround disposition decided by the user |
-| Stage 6 | 11 + ≥1 falsified prediction | Full 6-dimension self-score without AI |
+| Stage 6 | 11 | ≥1 non-trivial falsification check (prediction written before verification, hit or miss with required record) + full 6-dim self-score without AI |
 
 If the gate is not met, **do not advance** — repeat the stage with a narrower scope.
 
@@ -141,13 +163,14 @@ The audit succeeds only when the user can independently (without AI):
 2. Articulate at least **1 workaround chain** per core module: `original pitfall -> current workaround -> cost -> repayment/graduation condition`.
 3. Articulate for each highlight: `problem solved -> why it works -> applicability boundary -> side effects`, and spot whether a supposed "highlight" is actually a temporary workaround.
 4. Sketch core module dependencies, trace a critical flow, and predict + minimally verify the impact of a small change (or removing a workaround / promoting a highlight).
-5. **Survive one falsification attempt**: state a prediction, run a concrete check, and revise the mental model when the prediction fails (see [adversarial-verification.md](./references/adversarial-verification.md)).
+5. **Complete one non-trivial falsification check**: write a falsifiable prediction first, run a concrete check, then either record the cognitive correction (miss) or state which misunderstanding was ruled out and which boundary remains untested (hit).
+6. **In Mode 1, answer recall-first questions before seeing the AI's full explanation**, and produce a Change Map with a first entry point plus a minimal verification command.
 
 ---
 
-## Mandatory Pre-Output Self-Check
+## Mandatory Self-Check — two gates, different timing
 
-Before finalizing any audit response or document, verify every box:
+### A. Draft gate (before emitting any document or draft)
 
 - [ ] Did I present any `【推断】` as `【事实】`?
 - [ ] Does every factual claim carry a concrete evidence path/symbol (or `未知/需人工确认`)?
@@ -155,7 +178,14 @@ Before finalizing any audit response or document, verify every box:
 - [ ] Did I accidentally beautify a workaround into a formal design?
 - [ ] Did I output any generic "best practice" slogan unbound to this repo's evidence?
 - [ ] Did I specify costs, applicability boundaries, and a concrete, verifiable next step for the user?
-- [ ] Did I record at least one failed prediction / falsification result in this unit?
+- [ ] **Did I leave executable falsification questions and `⬜ 待实证` slots for the user, instead of filling in results on their behalf?**
+- [ ] **In Mode 1, did I ask before answering (recall-first) rather than dumping a full explanation?**
+- [ ] **Did I avoid inventing a failed prediction just to satisfy the gate?**
+
+### B. Stage-close gate (only when the user has actually finished verification)
+
+- [ ] Did the user run the commands/logs/tests and record the result themselves?
+- [ ] Was at least one non-trivial falsification check completed (hit with ruled-out-misunderstanding record, or miss with cognitive correction)?
 - [ ] Did I check the mastery gate for this stage, and refuse to advance if unmet?
 
 If audit documents were generated, run the optional linter to catch structural drift:
