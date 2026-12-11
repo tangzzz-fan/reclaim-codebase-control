@@ -1,5 +1,9 @@
 ---
 name: reclaim-codebase-control
+version: "0.4.1"
+author: "tangzzz-fan"
+display_name: "代码库掌控恢复"
+display_name_en: "Reclaim Codebase Control"
 description: >-
   Verifiable, read-only codebase control framework for any repository, especially after
   heavy AI/vibe coding. Three modes: Task Debrief (5-10 min after each AI-written task or
@@ -12,6 +16,10 @@ description: >-
   via git archaeology, identifies risks/test gaps, or drives adversarial verification
   (Explain → Predict → Verify → Falsify → Retell). The user retains code ownership; the skill
   does not write business code unless explicitly asked.
+description_zh: "可验证、只读的代码库审计与掌控恢复框架（尤其适合 AI / vibe coding 之后的项目）。提供三档模式：日常 5–10 分钟任务复盘（先考后讲、Change Map、AI 痕迹快筛，不建 docs/audit/）、30 分钟快速审计、完整 6 阶段掌控审计（带零依赖结构检查器 audit_lint.py）。当用户说「刚用 AI 写完这个功能，帮我过一遍」「提 PR 前考考我」「我想自己改这块代码，带我摸清脉络」「接手了这个项目，帮我搞懂」时触发。"
+description_en: "Verifiable, read-only codebase control and recovery framework for AI-assisted repositories. Supports 3 modes: 5-10 min recall-first Task Debrief, 30-min Quick Audit, and 6-stage Full Mastery Audit with strict fact/inference/unknown labeling, Pitfalls & Workarounds ledger, git archaeology, falsification gates, and a zero-dependency structural linter (scripts/audit_lint.py)."
+license: MIT
+compatibility: Zero external dependencies; scripts/audit_lint.py uses Python 3 standard library only and supports both full docs/audit/ directories and single Mode 1 debrief Markdown files. Compatible with WorkBuddy, Claude Code, Gemini CLI, Antigravity, Codex, and Cursor.
 ---
 
 # Reclaim Codebase Control — 可验证项目掌控与恢复
@@ -188,8 +196,9 @@ The audit succeeds only when the user can independently (without AI):
 - [ ] Was at least one non-trivial falsification check completed (hit with ruled-out-misunderstanding record, or miss with cognitive correction)?
 - [ ] Did I check the mastery gate for this stage, and refuse to advance if unmet?
 
-If audit documents were generated, run the optional linter to catch structural drift:
+If audit documents (Mode 3 `docs/audit/`) or a standalone debrief card (Mode 1 `docs/debrief/*.md`) were generated, run the zero-dependency linter from this skill's directory to catch structural drift:
 
 ```bash
-python3 scripts/audit_lint.py /path/to/repo/docs/audit
+python3 <skill_dir>/scripts/audit_lint.py /path/to/repo/docs/audit
+python3 <skill_dir>/scripts/audit_lint.py /path/to/repo/docs/debrief/card.md   # single-file Mode 1 check
 ```

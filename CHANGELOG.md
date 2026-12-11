@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 0.4.1 — 2026-12-11
+
+### Added & Fixed
+- `scripts/audit_lint.py`: support single-file checking (Mode 1 debrief cards & fixtures) without requiring all 8 Mode 3 `docs/audit/` files
+- `scripts/audit_lint.py`: ignore fenced code blocks (` ``` ` / `~~~`) so example snippets inside audit docs never trigger false-positive `fact-without-er`, `duplicate-card-id`, or `broken-link` errors
+- `tests/test_audit_lint.py`: added zero-dependency `unittest` suite covering Mode 3 sample audit, Mode 1 debrief card, `valid-snippet.md`, `invalid-snippet.md`, and code-block exclusion
+- `SKILL.md`: added WorkBuddy bilingual frontmatter metadata (`version`, `author`, `display_name`, `display_name_en`, `description_zh`, `description_en`, `license`, `compatibility`)
+
 ## 0.4.0 — 2026-12-10
 
 Absorbed three ideas from the locally installed Matt Pocock skills (`/teach`, `/grilling`).

@@ -37,6 +37,10 @@ AI 能让你一天写出过去一周的代码量，但它不会自动给你三�
 
 ### WorkBuddy
 
+方式 A（最简单，图形界面直传 `.zip`）：通过合集仓库 [tangzzz-fan/agent-skills](https://github.com/tangzzz-fan/agent-skills) 打包生成 `reclaim-codebase-control-skill-v0.4.1.zip`（切勿解压），在 WorkBuddy →「技能」→「添加技能 / 上传技能包」直接上传即可。
+
+方式 B（命令行克隆）：
+
 ```bash
 git clone https://github.com/tangzzz-fan/reclaim-codebase-control.git ~/.workbuddy/skills/reclaim-codebase-control
 ```

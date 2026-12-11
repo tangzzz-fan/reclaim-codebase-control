@@ -58,9 +58,9 @@ FLOW_SECTIONS = ["## 1. 文本时序图", "## 8. Mutation 预测"]
 
 
 def is_meta_line(line: str) -> bool:
-    """Lines that describe the labeling rules rather than make a claim."""
+    """Lines that describe headings or labeling rules rather than make a claim."""
     stripped = line.strip()
-    if stripped.startswith(">"):
+    if stripped.startswith(("#", ">")):
         return True
     if "【事实】/【推断】/【未知】" in stripped:
         return True
@@ -102,14 +102,38 @@ def check_required_files(root: Path) -> List[Dict[str, Any]]:
     return issues
 
 
-def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
+def strip_fenced_code_lines(lines: List[str]) -> List[str]:
+    """Blank out lines inside fenced code blocks (``` or ~~~) while preserving line numbers."""
+    out: List[str] = []
+    fence_char = ""
+    fence_len = 0
+    for line in lines:
+        stripped = line.lstrip()
+        m = re.match(r"^(`{3,}|~{3,})", stripped)
+        if m:
+            marker = m.group(1)
+            if not fence_char:
+                fence_char = marker[0]
+                fence_len = len(marker)
+                out.append("")
+                continue
+            if marker[0] == fence_char and len(marker) >= fence_len and stripped[len(marker):].strip() == "":
+                fence_char = ""
+                fence_len = 0
+                out.append("")
+                continue
+        out.append("" if fence_char else line)
+    return out
+
+
+def check_markdown_files(paths: List[Path], base_root: Path) -> List[Dict[str, Any]]:
     issues: List[Dict[str, Any]] = []
     card_defs: Counter = Counter()
 
-    for path in sorted(root.rglob("*.md")):
+    for path in sorted(paths):
         if path.name == "_TEMPLATE.md":
             continue
-        rel = path.relative_to(root).as_posix()
+        rel = path.relative_to(base_root).as_posix() if path.is_relative_to(base_root) else path.name
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
@@ -119,8 +143,13 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
             })
             continue
 
-        lines = text.splitlines()
+        raw_lines = text.splitlines()
+        lines = strip_fenced_code_lines(raw_lines)
+        prose_text = "\n".join(lines)
+
         for number, line in enumerate(lines, start=1):
+            if not line:
+                continue
             er_matches = list(ER_RE.finditer(line))
             er_types = {m.group(1).lower() for m in er_matches}
             is_fact = bool(FACT_RE.search(line)) and not is_meta_line(line)
@@ -162,12 +191,12 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
                         "message": "ER points into audit docs (circular evidence)",
                     })
 
-        for match in CARD_DEF_RE.finditer(text):
+        for match in CARD_DEF_RE.finditer(prose_text):
             card_defs[match.group(0).split()[-1]] += 1
-        for match in TABLE_ID_RE.finditer(text):
+        for match in TABLE_ID_RE.finditer(prose_text):
             card_defs[match.group(1)] += 1
 
-        for match in LINK_RE.finditer(text):
+        for match in LINK_RE.finditer(prose_text):
             target = match.group(1).split("#", 1)[0]
             if not target or target.startswith(("http://", "https://", "mailto:")):
                 continue
@@ -175,7 +204,7 @@ def check_markdown_files(root: Path) -> List[Dict[str, Any]]:
             if not resolved.exists():
                 issues.append({
                     "level": "warning", "rule": "broken-link",
-                    "file": rel, "line": text[: match.start()].count("\n") + 1,
+                    "file": rel, "line": prose_text[: match.start()].count("\n") + 1,
                     "message": f"relative link does not resolve: {target}",
                 })
 
@@ -213,15 +242,18 @@ def check_card_sections(root: Path) -> List[Dict[str, Any]]:
     return issues
 
 
-def run(audit_dir: Path, strict: bool = False) -> List[Dict[str, Any]]:
-    if not audit_dir.is_dir():
+def run(target: Path, strict: bool = False) -> List[Dict[str, Any]]:
+    if target.is_file():
+        issues = check_markdown_files([target], target.parent)
+    elif target.is_dir():
+        issues = check_required_files(target)
+        issues += check_markdown_files(list(target.rglob("*.md")), target)
+        issues += check_card_sections(target)
+    else:
         return [{
-            "level": "error", "rule": "no-directory", "file": str(audit_dir),
-            "line": 0, "message": "audit directory does not exist",
+            "level": "error", "rule": "no-directory", "file": str(target),
+            "line": 0, "message": "audit target does not exist",
         }]
-    issues = check_required_files(audit_dir)
-    issues += check_markdown_files(audit_dir)
-    issues += check_card_sections(audit_dir)
     if strict:
         for issue in issues:
             if issue["level"] == "warning":
